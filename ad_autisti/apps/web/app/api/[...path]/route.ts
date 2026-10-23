@@ -65,10 +65,28 @@ async function proxyToApi(request: Request, context: RouteContext): Promise<Resp
 
   const apiResponse = await fetch(buildTargetUrl(request, params.path), init);
   return new Response(apiResponse.body, {
-    headers: new Headers(apiResponse.headers),
+    headers: buildProxyHeaders(apiResponse),
     status: apiResponse.status,
     statusText: apiResponse.statusText,
   });
+}
+
+function buildProxyHeaders(apiResponse: Response): Headers {
+  const headers = new Headers();
+  apiResponse.headers.forEach((value, key) => {
+    if (key.toLowerCase() === "set-cookie") {
+      return;
+    }
+    headers.append(key, value);
+  });
+
+  const getSetCookie = (apiResponse.headers as Headers & { getSetCookie?: () => string[] }).getSetCookie;
+  const setCookies = getSetCookie?.call(apiResponse.headers) ?? [];
+  for (const cookie of setCookies) {
+    headers.append("set-cookie", cookie);
+  }
+
+  return headers;
 }
 
 export function GET(request: Request, context: RouteContext): Promise<Response> {

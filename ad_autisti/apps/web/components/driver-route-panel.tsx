@@ -408,12 +408,7 @@ function StopCard({
   const [expanded, setExpanded] = useState(false);
   const [accessBundle, setAccessBundle] = useState<DriverAccessBundle | null>(null);
   const [accessInfoOpen, setAccessInfoOpen] = useState(false);
-  const mapsHref =
-    stop.lat !== null && stop.lng !== null
-      ? `https://www.google.com/maps/dir/?api=1&destination=${stop.lat},${stop.lng}`
-      : stop.address
-        ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(stop.address)}`
-        : null;
+  const wazeHref = buildWazeNavigateHref(stop);
 
   const hasCheckTimes = Boolean(stop.checkoutTime || stop.checkinTime);
   const isActive = stop.isStarted && !stop.isPaused && !stop.isFinished;
@@ -962,7 +957,7 @@ function StopCard({
                         )}
                       </button>
                     </div>
-                    {mapsHref || stop.accessInfo || stop.accessAttachmentUrls?.length ? (
+                    {wazeHref || stop.accessInfo || stop.accessAttachmentUrls?.length ? (
                       <>
                         <div className="flex min-w-3 flex-1 items-center justify-center self-stretch px-2">
                           <span
@@ -971,11 +966,11 @@ function StopCard({
                           />
                         </div>
                         <div className="flex items-center gap-3">
-          {mapsHref ? (
+          {wazeHref ? (
             <a
-                              aria-label="Apri maps"
+                              aria-label="Apri navigazione su Waze"
                               className="inline-flex size-14 items-center justify-center rounded-full border border-slate-300/80 bg-slate-400 text-white shadow-[0_8px_18px_rgba(100,116,139,0.22)] transition hover:bg-slate-500 dark:border-slate-500/50 dark:bg-slate-500 dark:hover:bg-slate-400"
-              href={mapsHref}
+              href={wazeHref}
               rel="noreferrer"
               target="_blank"
             >
@@ -1030,11 +1025,11 @@ function StopCard({
                     )}
                     {reopening ? "Ripristino..." : "Riapri"}
                   </button>
-                  {mapsHref ? (
+                  {wazeHref ? (
                     <a
-                      aria-label="Apri maps"
+                      aria-label="Apri navigazione su Waze"
                       className="inline-flex size-14 items-center justify-center rounded-full border border-slate-300/80 bg-slate-400 text-white shadow-[0_8px_18px_rgba(100,116,139,0.22)] transition hover:bg-slate-500 dark:border-slate-500/50 dark:bg-slate-500 dark:hover:bg-slate-400"
-                      href={mapsHref}
+                      href={wazeHref}
                       rel="noreferrer"
                       target="_blank"
                     >
@@ -1442,6 +1437,37 @@ function attachmentLabelFromUrl(url: string): string {
     const raw = url.split("/").pop() ?? url;
     return raw.replace(/%20/g, " ");
   }
+}
+
+/** Waze deep links accept one destination. https://waze.com/ul?ll=lat,lng&navigate=yes */
+function buildWazeNavigateHref(stop: {
+  lat: number | null;
+  lng: number | null;
+  address: string | null;
+}): string | null {
+  if (
+    stop.lat !== null &&
+    stop.lng !== null &&
+    Number.isFinite(stop.lat) &&
+    Number.isFinite(stop.lng)
+  ) {
+    const params = new URLSearchParams({
+      ll: `${stop.lat},${stop.lng}`,
+      navigate: "yes",
+    });
+    return `https://waze.com/ul?${params.toString()}`;
+  }
+
+  const address = stop.address?.trim();
+  if (!address) {
+    return null;
+  }
+
+  const params = new URLSearchParams({
+    q: address,
+    navigate: "yes",
+  });
+  return `https://waze.com/ul?${params.toString()}`;
 }
 
 /** Google Maps allows origin + destination + up to 9 waypoints via the maps URL. */

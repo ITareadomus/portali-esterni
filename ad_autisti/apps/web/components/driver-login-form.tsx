@@ -13,7 +13,6 @@ type DriverLoginFormProps = {
 const initialDriverLoginState = {
   code: "",
   message: null,
-  remember: false,
 };
 
 export function DriverLoginForm({ initialTheme }: DriverLoginFormProps) {
@@ -92,16 +91,6 @@ export function DriverLoginForm({ initialTheme }: DriverLoginFormProps) {
                 required
                 type="password"
               />
-            </label>
-
-            <label className="mt-2.5 flex items-center gap-2.5 pl-4 text-sm text-autisti-muted dark:text-autisti-dark-300">
-              <input
-                className="size-5 rounded-full border-autisti-border text-autisti-primary accent-autisti-primary dark:border-autisti-dark-700 dark:accent-autisti-dark-300"
-                defaultChecked={state.remember}
-                name="remember"
-                type="checkbox"
-              />
-              <span>Ricordami su questo dispositivo</span>
             </label>
 
             <button

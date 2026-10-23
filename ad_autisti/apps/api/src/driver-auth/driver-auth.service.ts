@@ -131,10 +131,52 @@ export class DriverAuthService {
     const van = findVanAccountByCode(identifier, this.vanAccounts);
 
     if (van) {
-      return this.loginWithVan(van, dto.password, dto.remember === true);
+      return this.loginWithVan(van, dto.password, true);
     }
 
-    return this.loginWithLegacyEmail(identifier, dto.password, dto.remember === true);
+    return this.loginWithLegacyEmail(identifier, dto.password, true);
+  }
+
+  /** Extend the browser cookie while the same phone keeps using this van. */
+  renewSessionCookie(session: DriverAuthSession): {
+    cookieValue: string;
+    cookieOptions: CookieOptions;
+  } | null {
+    const expiresAt = this.getExpirationDate(true);
+    const lifetimeMs = expiresAt.getTime() - Date.now();
+    const remainingMs = session.expiresAt.getTime() - Date.now();
+    if (session.remember && remainingMs > lifetimeMs / 2) {
+      return null;
+    }
+
+    const exp = Math.floor(expiresAt.getTime() / 1000);
+    const payload: DriverSessionPayload | null =
+      session.vehicleId && session.vanCode
+        ? {
+            v: 2,
+            sub: session.driverId,
+            vid: session.vehicleId,
+            vc: session.vanCode,
+            exp,
+            rm: true,
+          }
+        : session.driverId > 0
+          ? {
+              v: 1,
+              sub: session.driverId,
+              exp,
+              rm: true,
+            }
+          : null;
+
+    if (!payload) {
+      return null;
+    }
+
+    return {
+      cookieValue: this.createSessionCookie(payload),
+      cookieOptions: this.getCookieOptions(expiresAt, true),
+    };
   }
 
   async me(session: DriverAuthSession): Promise<DriverAuthMeResponse> {
@@ -504,7 +546,7 @@ export class DriverAuthService {
 
   private getExpirationDate(remember: boolean): Date {
     const hours = remember
-      ? this.getPositiveNumber("DRIVER_AUTH_REMEMBER_DAYS", 30) * 24
+      ? this.getPositiveNumber("DRIVER_AUTH_REMEMBER_DAYS", 400) * 24
       : this.getPositiveNumber("DRIVER_AUTH_SESSION_HOURS", 12);
     return new Date(Date.now() + hours * 60 * 60 * 1000);
   }

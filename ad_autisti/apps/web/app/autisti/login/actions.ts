@@ -6,7 +6,6 @@ import { redirect } from "next/navigation";
 type DriverLoginActionState = {
   code: string;
   message: string | null;
-  remember: boolean;
 };
 
 type CookieOptions = {
@@ -21,7 +20,6 @@ type CookieOptions = {
 const initialDriverLoginState: DriverLoginActionState = {
   code: "",
   message: null,
-  remember: false,
 };
 
 const DEFAULT_API_INTERNAL_URL = "http://localhost:3001";
@@ -107,11 +105,10 @@ function parseSetCookieHeader(header: string): { name: string; options: CookieOp
   };
 }
 
-function failedState(code: string, remember: boolean, message: string): DriverLoginActionState {
+function failedState(code: string, message: string): DriverLoginActionState {
   return {
     code,
     message,
-    remember,
   };
 }
 
@@ -121,11 +118,10 @@ export async function loginDriverAction(
 ): Promise<DriverLoginActionState> {
   const code = String(formData.get("code") ?? "").trim().toUpperCase();
   const password = String(formData.get("password") ?? "");
-  const remember = formData.get("remember") === "on";
   let authenticated = false;
 
   if (!code || !password) {
-    return failedState(code, remember, "Controlla i dati inseriti.");
+    return failedState(code, "Controlla i dati inseriti.");
   }
 
   try {
@@ -133,7 +129,7 @@ export async function loginDriverAction(
       body: JSON.stringify({
         code,
         password,
-        remember,
+        remember: true,
       }),
       cache: "no-store",
       headers: {
@@ -150,15 +146,15 @@ export async function loginDriverAction(
       const rawMessage = Array.isArray(payload?.message) ? payload?.message[0] : payload?.message;
       const message =
         typeof rawMessage === "string" && rawMessage.trim() ? rawMessage.trim() : INVALID_USER_MESSAGE;
-      return failedState(code, remember, message);
+      return failedState(code, message);
     }
 
     if (response.status === 400) {
-      return failedState(code, remember, "Controlla i dati inseriti.");
+      return failedState(code, "Controlla i dati inseriti.");
     }
 
     if (!response.ok) {
-      return failedState(code, remember, "Accesso non riuscito. Riprova.");
+      return failedState(code, "Accesso non riuscito. Riprova.");
     }
 
     const cookieStore = await cookies();
@@ -171,12 +167,12 @@ export async function loginDriverAction(
     }
 
     if (setCookieHeaders.length === 0) {
-      return failedState(code, remember, "Accesso non riuscito. Riprova.");
+      return failedState(code, "Accesso non riuscito. Riprova.");
     }
 
     authenticated = true;
   } catch {
-    return failedState(code, remember, "Accesso non riuscito. Riprova.");
+    return failedState(code, "Accesso non riuscito. Riprova.");
   }
 
   if (authenticated) {
