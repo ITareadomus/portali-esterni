@@ -408,7 +408,7 @@ function StopCard({
   const [expanded, setExpanded] = useState(false);
   const [accessBundle, setAccessBundle] = useState<DriverAccessBundle | null>(null);
   const [accessInfoOpen, setAccessInfoOpen] = useState(false);
-  const wazeHref = buildWazeNavigateHref(stop);
+  const zigzagHref = buildZigzagNavigateHref(stop);
 
   const hasCheckTimes = Boolean(stop.checkoutTime || stop.checkinTime);
   const isActive = stop.isStarted && !stop.isPaused && !stop.isFinished;
@@ -957,7 +957,7 @@ function StopCard({
                         )}
                       </button>
                     </div>
-                    {wazeHref || stop.accessInfo || stop.accessAttachmentUrls?.length ? (
+                    {zigzagHref || stop.accessInfo || stop.accessAttachmentUrls?.length ? (
                       <>
                         <div className="flex min-w-3 flex-1 items-center justify-center self-stretch px-2">
                           <span
@@ -966,17 +966,17 @@ function StopCard({
                           />
                         </div>
                         <div className="flex items-center gap-3">
-          {wazeHref ? (
-            <a
-                              aria-label="Apri navigazione su Waze"
+                          {zigzagHref ? (
+                            <a
+                              aria-label="Apri navigazione su ZigZag"
                               className="inline-flex size-14 items-center justify-center rounded-full border border-slate-300/80 bg-slate-400 text-white shadow-[0_8px_18px_rgba(100,116,139,0.22)] transition hover:bg-slate-500 dark:border-slate-500/50 dark:bg-slate-500 dark:hover:bg-slate-400"
-              href={wazeHref}
-              rel="noreferrer"
-              target="_blank"
-            >
+                              href={zigzagHref}
+                              rel="noreferrer"
+                              target="_blank"
+                            >
                               <MapPinned className="size-6" />
-            </a>
-          ) : null}
+                            </a>
+                          ) : null}
                           {stop.accessInfo || stop.accessAttachmentUrls?.length ? (
                             <button
                               aria-label="Info accesso"
@@ -1025,11 +1025,11 @@ function StopCard({
                     )}
                     {reopening ? "Ripristino..." : "Riapri"}
                   </button>
-                  {wazeHref ? (
+                  {zigzagHref ? (
                     <a
-                      aria-label="Apri navigazione su Waze"
+                      aria-label="Apri navigazione su ZigZag"
                       className="inline-flex size-14 items-center justify-center rounded-full border border-slate-300/80 bg-slate-400 text-white shadow-[0_8px_18px_rgba(100,116,139,0.22)] transition hover:bg-slate-500 dark:border-slate-500/50 dark:bg-slate-500 dark:hover:bg-slate-400"
-                      href={wazeHref}
+                      href={zigzagHref}
                       rel="noreferrer"
                       target="_blank"
                     >
@@ -1439,35 +1439,29 @@ function attachmentLabelFromUrl(url: string): string {
   }
 }
 
-/** Waze deep links accept one destination. https://waze.com/ul?ll=lat,lng&navigate=yes */
-function buildWazeNavigateHref(stop: {
+/** ZigZag ZTL place link. name is the street; lat/lon are the coordinates. */
+function buildZigzagNavigateHref(stop: {
   lat: number | null;
   lng: number | null;
   address: string | null;
 }): string | null {
+  const name = stop.address?.trim();
   if (
-    stop.lat !== null &&
-    stop.lng !== null &&
-    Number.isFinite(stop.lat) &&
-    Number.isFinite(stop.lng)
+    !name ||
+    stop.lat === null ||
+    stop.lng === null ||
+    !Number.isFinite(stop.lat) ||
+    !Number.isFinite(stop.lng)
   ) {
-    const params = new URLSearchParams({
-      ll: `${stop.lat},${stop.lng}`,
-      navigate: "yes",
-    });
-    return `https://waze.com/ul?${params.toString()}`;
-  }
-
-  const address = stop.address?.trim();
-  if (!address) {
     return null;
   }
 
   const params = new URLSearchParams({
-    q: address,
-    navigate: "yes",
+    name,
+    lat: String(stop.lat),
+    lon: String(stop.lng),
   });
-  return `https://waze.com/ul?${params.toString()}`;
+  return `https://share.zigzagmaps.com/place?${params.toString()}`;
 }
 
 /** Google Maps allows origin + destination + up to 9 waypoints via the maps URL. */
