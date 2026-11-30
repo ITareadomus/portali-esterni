@@ -1440,6 +1440,7 @@ function attachmentLabelFromUrl(url: string): string {
 }
 
 /** ZigZag ZTL place link. name is the street; lat/lon are the coordinates. */
+// One destination per stop: https://share.zigzagmaps.com/place
 function buildZigzagNavigateHref(stop: {
   lat: number | null;
   lng: number | null;
