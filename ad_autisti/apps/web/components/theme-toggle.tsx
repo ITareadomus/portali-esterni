@@ -10,7 +10,7 @@ type ThemeToggleProps = {
   className?: string;
   initialTheme: ThemeName;
   shape?: "default" | "pillow";
-  tone?: "clienti" | "autisti";
+  tone?: "clienti" | "autisti" | "dipendenti";
 };
 
 const TONE_CLASSES = {
@@ -27,6 +27,13 @@ const TONE_CLASSES = {
     sun: "text-autisti-primary group-data-checked:text-autisti-dark-300",
     moon: "text-autisti-muted group-data-checked:text-autisti-dark-950",
     knob: "bg-autisti-primary text-autisti-on-primary group-data-checked:bg-autisti-dark-300 group-data-checked:text-autisti-dark-950",
+  },
+  dipendenti: {
+    track:
+      "dipendenti-glass-muted text-dipendenti-primary hover:border-dipendenti-primary/50 focus:ring-dipendenti-primary/15 dark:text-dipendenti-dark-100 dark:hover:border-dipendenti-dark-300/50 dark:focus:ring-dipendenti-dark-300/20",
+    sun: "text-dipendenti-primary group-data-checked:text-dipendenti-dark-300",
+    moon: "text-dipendenti-muted group-data-checked:text-dipendenti-dark-950",
+    knob: "bg-dipendenti-primary text-dipendenti-on-primary group-data-checked:bg-dipendenti-dark-300 group-data-checked:text-dipendenti-dark-950",
   },
 } as const;
 

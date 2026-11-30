@@ -1,7 +1,10 @@
 import { PrismaMariaDb } from "@prisma/adapter-mariadb";
+import { applyDatabaseTarget } from "./database-target";
 import { PrismaClient } from "./generated/prisma";
 
 export function createPrismaClient(): PrismaClient {
+  applyDatabaseTarget();
+
   const sslEnabled = ["1", "true", "required", "REQUIRED"].includes(
     (process.env.DB_SSL ?? "").trim(),
   );

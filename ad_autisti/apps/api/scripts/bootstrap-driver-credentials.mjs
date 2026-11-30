@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { applyDatabaseTarget } from "@adam/db";
 import bcrypt from "bcryptjs";
 import pg from "pg";
 
@@ -68,6 +69,7 @@ function required(args, key, envKey) {
 
 loadEnvFile(join(apiRoot, ".env"));
 loadEnvFile(join(apiRoot, ".env.local"), { override: true });
+applyDatabaseTarget();
 
 const args = parseArgs(process.argv, new Set(["driver-id", "password"]));
 const driverId = Number(required(args, "driver-id", "BOOTSTRAP_DRIVER_ID"));

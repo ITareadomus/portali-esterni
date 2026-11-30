@@ -1,6 +1,7 @@
 import "reflect-metadata";
-import { ValidationPipe } from "@nestjs/common";
+import { Logger, ValidationPipe } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
+import { applyDatabaseTarget } from "@adam/db";
 import { NestFactory } from "@nestjs/core";
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
@@ -10,6 +11,11 @@ import { AuthService } from "./auth/auth.service";
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, { bodyParser: false });
+  const databaseTarget = applyDatabaseTarget();
+  Logger.log(
+    `MySQL ${databaseTarget.mysqlDatabase}, Postgres ${databaseTarget.postgresDatabase}`,
+    "Database",
+  );
   const config = app.get(ConfigService);
   const auth = app.get(AuthService);
 
@@ -45,6 +51,8 @@ async function bootstrap() {
       .addTag("customer-auth")
       .addTag("customer-activities")
       .addTag("driver-auth")
+      .addTag("employee-auth")
+      .addTag("employee-reports")
       .addTag("driver-timeline")
       .addTag("platform-context")
       .build();

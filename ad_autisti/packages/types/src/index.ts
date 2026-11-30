@@ -51,6 +51,109 @@ export type CustomerAuthLogoutResponse = {
   ok: true;
 };
 
+export type EmployeeAuthUser = {
+  id: number;
+  email: string;
+  name: string | null;
+  lastname: string | null;
+  tenantId: number;
+};
+
+export const EMPLOYEE_SESSION_COOKIE_NAME = "adam_employee_session";
+
+export type EmployeeAuthLoginRequest = {
+  email: string;
+  password: string;
+  remember?: boolean;
+};
+
+export type EmployeeAuthLoginResponse = {
+  ok: true;
+  user: EmployeeAuthUser;
+};
+
+export type EmployeeAuthMeResponse = {
+  authenticated: true;
+  user: EmployeeAuthUser;
+};
+
+export type EmployeeAuthLogoutResponse = {
+  ok: true;
+};
+
+export type EmployeeReportActivity = {
+  id: number;
+  checkout: string;
+  checkoutTime: string | null;
+  aptCode: string;
+  structureName: string;
+  operationName: string | null;
+  hasReport: boolean;
+};
+
+export type EmployeeReportActivitiesResponse = {
+  date: string;
+  activities: EmployeeReportActivity[];
+};
+
+export type EmployeeReportSupply = {
+  id: number;
+  name: string;
+  clean: number | null;
+  dirty: number | null;
+  brand: string | null;
+  quantity: number | null;
+  number: number | null;
+  text: string | null;
+};
+
+export type EmployeeReportCollaboration = {
+  userId: number;
+  name: string;
+  startAt: string;
+  stopAt: string;
+  pause: string;
+};
+
+export type EmployeeReportCollaborator = {
+  id: number;
+  name: string;
+};
+
+export type EmployeeReportDetail = {
+  housekeepingId: number;
+  checkout: string;
+  checkoutTime: string | null;
+  aptCode: string;
+  structureName: string;
+  operationName: string | null;
+  reportId: number | null;
+  startAt: string;
+  stopAt: string;
+  pause: string;
+  duration: string;
+  durationMinutes: number;
+  note: string;
+  supplies: EmployeeReportSupply[];
+  collaborations: EmployeeReportCollaboration[];
+};
+
+export type EmployeeReportSaveRequest = {
+  startAt: string;
+  stopAt: string;
+  pause: string;
+  note: string;
+  supplies: EmployeeReportSupply[];
+  collaborations: Array<Pick<EmployeeReportCollaboration, "userId" | "startAt" | "stopAt" | "pause">>;
+};
+
+export type EmployeeReportSaveResponse = {
+  ok: true;
+  reportId: number;
+  duration: string;
+  durationMinutes: number;
+};
+
 export type CustomerActivityOrderBy =
   | "id"
   | "checkout"

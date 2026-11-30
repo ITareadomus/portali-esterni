@@ -1,5 +1,5 @@
-import { Inject, Injectable, OnModuleDestroy } from "@nestjs/common";
-import { ConfigService } from "@nestjs/config";
+import { Injectable, OnModuleDestroy } from "@nestjs/common";
+import { applyDatabaseTarget } from "@adam/db";
 import { Pool, type PoolClient, type QueryResult, type QueryResultRow } from "pg";
 
 function createLogisticsPool(connectionString: string): Pool {
@@ -26,17 +26,9 @@ function createLogisticsPool(connectionString: string): Pool {
 export class LogisticsDbService implements OnModuleDestroy {
   private readonly pool: Pool;
 
-  constructor(
-    @Inject(ConfigService)
-    private readonly config: ConfigService,
-  ) {
-    const connectionString = this.config.get<string>("LOGISTICS_DATABASE_URL")?.trim();
-
-    if (!connectionString) {
-      throw new Error("LOGISTICS_DATABASE_URL is required for the logistics DB.");
-    }
-
-    this.pool = createLogisticsPool(connectionString);
+  constructor() {
+    const { logisticsDatabaseUrl } = applyDatabaseTarget();
+    this.pool = createLogisticsPool(logisticsDatabaseUrl);
   }
 
   async query<T extends QueryResultRow = QueryResultRow>(
