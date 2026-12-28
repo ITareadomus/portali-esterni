@@ -223,6 +223,23 @@ export type DriverAccessBundle = {
   keys: DriverAccessKey[];
 };
 
+export type DriverOperativeNoteEntry = {
+  choice: string | null;
+  street: string | null;
+  time: string | null;
+  billing: "Sì" | "No" | null;
+  reasons: Array<{ label: string; text: string }>;
+  materials: string[];
+  notes: string[];
+};
+
+export type DriverOperativeNoteHit = {
+  categoryId: number;
+  category: string;
+  dayOnly: boolean;
+  entries: DriverOperativeNoteEntry[];
+};
+
 export type DriverTimelineStop = {
   id: number;
   sequence: number | null;
@@ -235,6 +252,8 @@ export type DriverTimelineStop = {
   straordinaria: boolean;
   premium: boolean;
   customerNote: string | null;
+  /** Note operative del giorno per questo codice ADAM, solo categorie autisti. */
+  operativeNotes: DriverOperativeNoteHit[];
   cleanerAlias: string | null;
   cleanerSequence: number | null;
   cleanerMobile: string | null;

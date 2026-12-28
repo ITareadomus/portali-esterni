@@ -9,6 +9,7 @@ import type {
 import { DriverAuthService, type DriverAuthSession } from "../driver-auth/driver-auth.service";
 import { DriverVehicleAssignmentService } from "../driver-auth/driver-vehicle-assignment.service";
 import { PrismaService } from "../prisma/prisma.service";
+import { loadDriverOperativeNotesByCode, operativeNoteCodeKey } from "./driver-operative-notes";
 
 const ROME_TIME_ZONE = "Europe/Rome";
 const KEY_CHOICE_TYPES: Record<number, string> = {
@@ -162,11 +163,14 @@ export class DriverTimelineService {
       ? { name: vehicle.code, lastname: null as string | null }
       : await this.loadDriverProfile(driverId!);
 
-    const rows = await this.prisma.client.appHousekeeping.findMany({
-      where: { id: { in: taskIds } },
-      orderBy: [{ lgSequence: "asc" }, { id: "asc" }],
-      select: housekeepingStopSelect,
-    });
+    const [rows, notesByCode] = await Promise.all([
+      this.prisma.client.appHousekeeping.findMany({
+        where: { id: { in: taskIds } },
+        orderBy: [{ lgSequence: "asc" }, { id: "asc" }],
+        select: housekeepingStopSelect,
+      }),
+      loadDriverOperativeNotesByCode(this.prisma.client, ymd),
+    ]);
 
     return {
       date: { ymd },
@@ -187,7 +191,14 @@ export class DriverTimelineService {
             }
           : null,
       },
-      stops: rows.map((row) => mapHousekeepingStop(row, keyTypeLabels, ymd)),
+      stops: rows.map((row) => {
+        const stop = mapHousekeepingStop(row, keyTypeLabels, ymd);
+        const code = stop.logisticCode !== null ? operativeNoteCodeKey(String(stop.logisticCode)) : "";
+        return {
+          ...stop,
+          operativeNotes: code ? (notesByCode.get(code) ?? []) : [],
+        };
+      }),
     };
   }
 
@@ -590,6 +601,7 @@ function mapHousekeepingStop(
     isFinished: Boolean(realEndIso),
     realStart: realStartIso,
     realEnd: realEndIso,
+    operativeNotes: [],
   };
 }
 

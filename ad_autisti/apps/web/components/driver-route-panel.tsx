@@ -29,6 +29,7 @@ import type { DriverAccessBundle, DriverAuthUser, DriverTimelineStop, DriverToda
 import { getDriverTodayRoute, startDriverStop, pauseDriverStop, finishDriverStop, reopenDriverStop, logoutDriver } from "@/lib/api";
 import type { ThemeName } from "@/lib/theme";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { DriverOperativeNotesButton, DriverOperativeNotesDialog } from "@/components/driver-operative-notes";
 
 const POLL_INTERVAL_MS = 15_000;
 
@@ -397,6 +398,7 @@ function StopCard({
   onStatusChange: () => void;
 }) {
   const [notesOpen, setNotesOpen] = useState(false);
+  const [operativeNotesOpen, setOperativeNotesOpen] = useState(false);
   const [starting, setStarting] = useState(false);
   const [startError, setStartError] = useState(false);
   const [pausing, setPausing] = useState(false);
@@ -417,6 +419,8 @@ function StopCard({
   );
   const sofabedDetail = formatSofabedDetail(stop.singleSofabeds, stop.doubleSofabeds);
   const showDetails = !stop.isFinished || expanded;
+  const operativeNotes = stop.operativeNotes ?? [];
+  const logisticCodeLabel = stop.logisticCode !== null ? String(stop.logisticCode) : null;
 
   async function handleStart() {
     if (starting || stop.isFinished || isActive) {
@@ -550,6 +554,12 @@ function StopCard({
                 ) : null}
               </div>
               <PremiumStraordinariaBadges premium={stop.premium} straordinaria={stop.straordinaria} />
+              {operativeNotes.length > 0 && logisticCodeLabel ? (
+                <DriverOperativeNotesButton
+                  logisticCode={logisticCodeLabel}
+                  onOpen={() => setOperativeNotesOpen(true)}
+                />
+              ) : null}
               <span className="shrink-0 rounded-full border border-slate-300/80 bg-slate-300/40 px-2 py-0.5 text-[0.65rem] font-medium uppercase tracking-wide text-slate-500 dark:border-slate-600/50 dark:bg-slate-700/40 dark:text-slate-400">
                 Completato
               </span>
@@ -590,7 +600,22 @@ function StopCard({
                   numeric
                   value={String(stop.id)}
                 />
-                <InfoRow label="Codice ADAM" value={stop.logisticCode !== null ? String(stop.logisticCode) : null} />
+                {logisticCodeLabel ? (
+                  <div className="grid gap-0.5">
+                    <dt className="text-[0.68rem] uppercase tracking-wide text-autisti-muted dark:text-autisti-dark-300">
+                      Codice ADAM
+                    </dt>
+                    <dd className="flex items-center gap-2 text-autisti-text dark:text-autisti-dark-100">
+                      <span>{logisticCodeLabel}</span>
+                      {operativeNotes.length > 0 ? (
+                        <DriverOperativeNotesButton
+                          logisticCode={logisticCodeLabel}
+                          onOpen={() => setOperativeNotesOpen(true)}
+                        />
+                      ) : null}
+                    </dd>
+                  </div>
+                ) : null}
                 <InfoRow label="Cliente" value={stop.customerName} strong />
                 <InfoRow label="Indirizzo" value={stop.address} />
                 {hasCheckTimes ? (
@@ -677,6 +702,13 @@ function StopCard({
                   </div>
                 </div>
               ) : null}
+
+              <DriverOperativeNotesDialog
+                hits={operativeNotes}
+                logisticCode={logisticCodeLabel ?? ""}
+                onClose={() => setOperativeNotesOpen(false)}
+                open={operativeNotesOpen}
+              />
 
               <Dialog
                 onClose={() => setAccessInfoOpen(false)}
